@@ -22,7 +22,7 @@ def result_for(activity=ACTIVITY, locations=LOCATIONS, config=None):
     return config, analyse(config, raw)
 
 
-# ---- column mapping ---------------------------------------------------------------------------------
+# column mapping
 
 def test_initial_mapping_guesses_from_header_names():
     cols = ["Datum", "Gebiet", "Sign-ups", "Hours worked", "Doors", "Convos", "Monthly EUR", "Notes"]
@@ -62,7 +62,7 @@ def test_every_field_the_app_offers_has_a_label():
         assert {f.name for f in DATASETS[dataset]} == set(logic.FIELD_LABELS[dataset])
 
 
-# ---- config -----------------------------------------------------------------------------------------
+# config
 
 def test_build_config_writes_the_dropdown_choices_without_touching_the_original():
     base = logic.default_config()
@@ -102,7 +102,7 @@ def test_bad_settings_files_raise_a_readable_config_error(text, fragment):
         logic.parse_config_text(text)
 
 
-# ---- KPI cards --------------------------------------------------------------------------------------
+# KPI cards
 
 def cards(result):
     return {c.label: c for c in logic.kpi_cards(result)}
@@ -123,7 +123,7 @@ def test_five_cards_with_hand_calculated_values():
 def test_without_a_location_list_attainment_explains_what_is_missing():
     _, r = result_for(locations=None)
     card = cards(r)["Target attainment"]
-    assert not card.available and card.value == "—" and "location list" in card.note
+    assert not card.available and card.value == "n/a" and "location list" in card.note
     assert cards(r)["Pledges per hour"].available
 
 
@@ -135,14 +135,14 @@ def test_cards_for_columns_that_are_not_there_say_which_are_needed():
     assert not c["Average monthly gift"].available and "monthly value" in c["Average monthly gift"].note
 
 
-def test_a_zero_denominator_shows_a_dash_not_zero_percent():
+def test_a_zero_denominator_is_not_shown_as_zero_percent():
     _, r = result_for(activity=b"region,pledges,active_hours,doors_knocked,conversations\nA,0,3,0,0\n", locations=None)
     card = cards(r)["Conversation rate"]
-    assert card.value == "—" and "nothing to divide by" in card.note
+    assert card.value == "n/a" and "nothing to divide by" in card.note
     assert cards(r)["Pledges per hour"].value == "0.00"  # 0 / 3 is a real zero
 
 
-# ---- tables -----------------------------------------------------------------------------------------
+# tables
 
 def bad_data_result():
     csv = (b"region,pledges,active_hours,conversations,doors_knocked\n"
@@ -208,7 +208,7 @@ def test_describe_filters():
         "1 of 2 regions, 01 Feb 2024 to 31 Mar 2024"
 
 
-# ---- text from the user's files must not turn into Markdown --------------------------------------------
+# text from the user's files must not turn into Markdown
 
 BACKSLASH = chr(92)
 

@@ -31,7 +31,7 @@ def cfg(tmp_path):
     return lambda extra=None: config_from_dict({"inputs": {"activity": "s.csv"}, **(extra or {})}, tmp_path)
 
 
-# ---- engine: trends ---------------------------------------------------------------------------------
+# engine: trends
 
 def test_weekly_trends_by_hand(cfg):
     t = run(cfg()).trends.set_index("period")
@@ -89,7 +89,7 @@ def test_bad_trend_settings_are_rejected():
         compute_trends(pd.DataFrame({"date": pd.to_datetime(["2024-01-01"])}), "day")
 
 
-# ---- engine: dimensions -----------------------------------------------------------------------------
+# engine: dimensions
 
 def test_dimension_kpis_by_hand(cfg):
     d = run(cfg()).by_dimension.set_index(["dimension", "value"])
@@ -117,7 +117,7 @@ def test_missing_dimension_columns_are_skipped(tmp_path):
     assert run(config_from_dict({"inputs": {"activity": "s.csv"}}, tmp_path)).by_dimension is None
 
 
-# ---- workbook ---------------------------------------------------------------------------------------
+# workbook
 
 def rows_of(ws):
     r = list(ws.iter_rows(values_only=True))

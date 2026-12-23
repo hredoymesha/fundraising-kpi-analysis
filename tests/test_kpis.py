@@ -9,7 +9,7 @@ from f2f_kpi import (avg_monthly_donation, compute_activity_kpis, compute_locati
 from f2f_kpi.kpis import attach_location_targets
 
 
-# ---- the five KPIs on plain numbers --------------------------------------------------------------
+# the five KPIs on plain numbers
 
 def test_conversation_rate():
     assert conversation_rate(30, 100) == pytest.approx(0.30)  # 30 / 100
@@ -44,7 +44,7 @@ def test_series_input_and_zero_denominator_inside_series():
     assert math.isnan(got[1])
 
 
-# ---- grouped KPIs are ratios of sums -------------------------------------------------------------
+# grouped KPIs are ratios of sums
 
 @pytest.fixture
 def activity():
@@ -103,7 +103,7 @@ def test_kpis_without_their_input_columns_are_skipped_and_reported():
     assert "avg_monthly_donation_eur" in out.attrs["skipped_kpis"]
 
 
-# ---- location KPIs: target attainment --------------------------------------------------------------
+# location KPIs: target attainment
 
 @pytest.fixture
 def weekly():

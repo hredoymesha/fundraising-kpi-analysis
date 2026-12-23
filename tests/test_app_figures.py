@@ -75,7 +75,7 @@ def test_figures_survive_a_json_round_trip(result):
 
 
 def test_a_single_period_is_labelled_by_its_date_not_in_milliseconds():
-    """Found in a real browser: one week of data gave ticks like '23:59:59.999 Jan 7, 2024'."""
+    """One week of data used to give ticks like '23:59:59.999 Jan 7, 2024'."""
     import pandas as pd
     r = analyse(config_from_dict({}, require_activity=False),
                 {"activity": read_bytes(b"date,region,pledges,active_hours\n2024-01-09,A,5,4.5\n", "a.csv")})
@@ -96,7 +96,7 @@ def test_many_periods_keep_plotly_s_own_ticks(result):
 
 
 def test_region_names_from_the_file_cannot_become_chart_markup():
-    """Found in a real browser: a region named '<a href=...>' turned into a clickable link inside the chart."""
+    """A region named '<a href=...>' would otherwise become a clickable link inside the chart."""
     hostile = '<a href="https://evil.example/login">Metro</a>'
     csv = ("region,pledges,active_hours,doors_knocked,conversations\n"
            + '"' + hostile.replace('"', '""') + '",8,4,100,40\nSouth,6,3,100,20\n').encode()
@@ -104,3 +104,8 @@ def test_region_names_from_the_file_cannot_become_chart_markup():
     for labels in (list(figures.pph_by_region(r.by_region).data[0].y), list(figures.rates_by_region(r.by_region).data[0].x)):
         assert not any("<" in label or ">" in label for label in labels)
         assert any(label.startswith("&lt;a href=") for label in labels)  # Plotly shows this as the literal text
+
+
+def test_the_longest_bar_keeps_its_whole_label(result):
+    fig = figures.pph_by_region(result.by_region)
+    assert fig.data[0].cliponaxis is False and fig.layout.margin.r >= 40

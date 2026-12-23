@@ -42,8 +42,10 @@ def pph_by_region(by_region: pd.DataFrame) -> go.Figure | None:
     fig = go.Figure(go.Bar(
         x=df["pledges_per_hour"], y=_plain(df["region"]), orientation="h", marker_color=BLUE,
         text=df["pledges_per_hour"].map(lambda v: "" if pd.isna(v) else f"{v:.2f}"), textposition="outside",
+        cliponaxis=False,  # otherwise the longest bar's label is cut off at the edge of the plot
         hovertemplate="%{y}<br>%{x:.2f} pledges per hour<extra></extra>"))
-    fig.update_layout(title=_title("Pledges per hour by region"), xaxis_title="Pledges per hour", yaxis_title=None, **LAYOUT)
+    fig.update_layout(title=_title("Pledges per hour by region"), xaxis_title="Pledges per hour", yaxis_title=None,
+                      **{**LAYOUT, "margin": dict(l=10, r=45, t=50, b=10)})
     return fig
 
 

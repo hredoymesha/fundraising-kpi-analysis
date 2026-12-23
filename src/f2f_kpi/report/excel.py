@@ -61,11 +61,11 @@ ISSUE_COLUMNS = [
     ("severity", "Severity", None), ("value", "Value found", None), ("message", "What is wrong", None),
 ]
 KPI_DEFINITIONS = [
-    ("Conversation rate", "conversations ÷ doors knocked"),
-    ("Pledge rate", "pledges ÷ conversations"),
-    ("Pledges per hour (PPH)", "pledges ÷ active hours"),
-    ("Target attainment", "achieved PPH ÷ target PPH (100% = exactly on target)"),
-    ("Average monthly donation", "total monthly value ÷ pledges"),
+    ("Conversation rate", "conversations / doors knocked"),
+    ("Pledge rate", "pledges / conversations"),
+    ("Pledges per hour (PPH)", "pledges / active hours"),
+    ("Target attainment", "achieved PPH / target PPH (100% = exactly on target)"),
+    ("Average monthly donation", "total monthly value / pledges"),
 ]
 
 
@@ -103,7 +103,8 @@ def _write_table(ws: Worksheet, df: pd.DataFrame, columns, *, freeze_col: bool =
             if fmt:
                 cell.number_format = fmt
     for c, (key, header, fmt) in enumerate(cols, start=1):
-        longest = max([len(header) // 2 + 2] + [len(_shown(v, fmt)) for v in df[key]])
+        longest_word = max(len(word) for word in header.split())  # headers wrap between words, never inside one
+        longest = max([len(header) // 2 + 2, longest_word + 1] + [len(_shown(v, fmt)) for v in df[key]])
         ws.column_dimensions[letters[key]].width = max(11, min(longest + 2, 60))
     ws.row_dimensions[1].height = 32
     ws.freeze_panes = "B2" if freeze_col else "A2"
@@ -145,7 +146,7 @@ def _scale(ws: Worksheet, rng: str, **kw) -> None:
                                                       end_color=SCALE_GREEN, **kw))
 
 
-# ---- sheets ---------------------------------------------------------------------------------------
+# sheets
 
 def _region_sheet(ws: Worksheet, result: Result) -> None:
     n = len(result.by_region)
@@ -253,7 +254,7 @@ def _summary_sheet(ws: Worksheet, result: Result, config: Config) -> None:
     ws.column_dimensions["C"].width = 70
     ws["A1"] = "F2F Fundraising KPI Report"
     ws["A1"].font = Font(bold=True, size=16, color="1F3A5F")
-    ws["A2"] = f"Generated {dt.datetime.now():%Y-%m-%d %H:%M} · f2f-kpi {__version__}"
+    ws["A2"] = f"Generated {dt.datetime.now():%Y-%m-%d %H:%M}, f2f-kpi {__version__}"
     ws["A2"].font = MUTED
 
     row = _section(ws, 4, "Headline KPIs")
@@ -279,7 +280,7 @@ def _summary_sheet(ws: Worksheet, result: Result, config: Config) -> None:
 
     row = _section(ws, row + 1, "Key findings")
     for line in _findings(result, config):
-        ws.cell(row=row, column=1, value="• " + line)
+        ws.cell(row=row, column=1, value="- " + line)
         row += 1
 
     row = _section(ws, row + 1, "Data quality")
@@ -350,11 +351,11 @@ def _methods_sheet(ws: Worksheet, result: Result, config: Config) -> None:
         ws.cell(row=row, column=2, value=text)
         row += 1
     notes = [
-        "Group KPIs divide summed totals (e.g. all pledges ÷ all hours), never average row-level rates.",
+        "Group KPIs divide summed totals (e.g. all pledges / all hours), never average row-level rates.",
         "A KPI with a zero or missing denominator is left blank, not shown as 0.",
         "Location target PPH is the hours-weighted mean of the target PPH of its rows.",
         "Trends use calendar weeks (Monday start) or months, including quiet periods. 'Last 4 periods' is "
-        "pledges ÷ hours over the four most recent periods; changes compare with the period just before.",
+        "pledges / hours over the four most recent periods; changes compare with the period just before.",
     ]
     for text in notes:
         ws.cell(row=row, column=1, value="Note")

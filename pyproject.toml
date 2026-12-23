@@ -1,13 +1,20 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "f2f-kpi"
 dynamic = ["version"]
 description = "Reusable engine for face-to-face fundraising KPIs: load, map, validate, calculate, classify."
+readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "MD Hredoy Mesha"}]
 dependencies = ["pandas>=2.2", "openpyxl>=3.1.2", "pyyaml>=6.0.1"]
+
+[project.urls]
+Repository = "https://github.com/hredoymesha/fundraising-kpi-analysis"
 
 [project.scripts]
 f2f-kpi = "f2f_kpi.cli:main"

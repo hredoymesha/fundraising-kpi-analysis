@@ -195,7 +195,7 @@ def inject_shift_errors(rng: random.Random, shifts, fundraisers):
 
 def write_csv(path: Path, rows, fields):
     with path.open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
+        w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 

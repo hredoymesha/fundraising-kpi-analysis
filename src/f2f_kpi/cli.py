@@ -12,6 +12,7 @@ Exit codes: 0 fine; 1 validate found errors, or report/run had nothing usable le
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from importlib import resources
@@ -168,17 +169,26 @@ def _init_config(args: argparse.Namespace) -> int:
     return 0
 
 
+def _dispatch(args: argparse.Namespace) -> int:
+    if args.command == "profile":
+        return _profile(args)
+    if args.command == "init-config":
+        return _init_config(args)
+    if args.command == "report":
+        return _build(_config_for_report(args), args)
+    config = load_config(args.config)
+    return _build(config, args) if args.command == "run" else _validate(config, args)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
-        if args.command == "profile":
-            return _profile(args)
-        if args.command == "init-config":
-            return _init_config(args)
-        if args.command == "report":
-            return _build(_config_for_report(args), args)
-        config = load_config(args.config)
-        return _build(config, args) if args.command == "run" else _validate(config, args)
+        code = _dispatch(args)
+        sys.stdout.flush()
+        return code
+    except BrokenPipeError:  # the reader went away, as in `f2f-kpi validate ... | head`
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())  # or Python complains again while exiting
+        return 1
     except (ConfigError, FileNotFoundError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

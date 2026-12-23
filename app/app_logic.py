@@ -48,7 +48,7 @@ def markdown_safe(text: object) -> str:
     return "".join(chr(92) + c if c in _MARKDOWN_SPECIAL else c for c in one_line)
 
 
-# ---- config -----------------------------------------------------------------------------------------
+# config
 
 def default_config() -> Config:
     return config_from_dict({}, require_activity=False)
@@ -80,7 +80,7 @@ def build_config(base: Config, mappings: dict[str, dict[str, str | None]], *, de
     return config
 
 
-# ---- column mapping ---------------------------------------------------------------------------------
+# column mapping
 
 def initial_mapping(columns: list[str], dataset: str, config: Config) -> dict[str, str | None]:
     """Starting point for the dropdowns: headers named in the config first, then the best name-based guesses."""
@@ -119,7 +119,7 @@ def label_for(dataset: str, field: str) -> str:
     return FIELD_LABELS.get(dataset, {}).get(field, field)
 
 
-# ---- KPI cards --------------------------------------------------------------------------------------
+# KPI cards
 
 @dataclass(frozen=True)
 class Card:
@@ -139,16 +139,16 @@ def _number(frame: pd.DataFrame | None, column: str) -> float | None:
 def kpi_cards(result: Result) -> list[Card]:
     """The five headline cards, for whatever slice `result` describes."""
     specs = [
-        ("Conversation rate", result.overall, "conversation_rate", lambda v: f"{v:.1%}", "conversations ÷ doors knocked",
+        ("Conversation rate", result.overall, "conversation_rate", lambda v: f"{v:.1%}", "conversations / doors knocked",
          "Needs the conversations and doors knocked columns."),
-        ("Pledge rate", result.overall, "pledge_rate", lambda v: f"{v:.1%}", "pledges ÷ conversations",
+        ("Pledge rate", result.overall, "pledge_rate", lambda v: f"{v:.1%}", "pledges / conversations",
          "Needs the pledges and conversations columns."),
-        ("Pledges per hour", result.overall, "pledges_per_hour", lambda v: f"{v:.2f}", "pledges ÷ active hours",
+        ("Pledges per hour", result.overall, "pledges_per_hour", lambda v: f"{v:.2f}", "pledges / active hours",
          "Needs the pledges and active hours columns."),
         ("Average monthly gift", result.overall, "avg_monthly_donation_eur", lambda v: f"€{v:,.2f}",
-         "total monthly value ÷ pledges", "Needs the total monthly value column."),
+         "total monthly value / pledges", "Needs the total monthly value column."),
         ("Target attainment", result.location_overall, "target_attainment", lambda v: f"{v:.0%}",
-         "achieved PPH ÷ target PPH, across all locations",
+         "achieved PPH / target PPH, across all locations",
          "Needs a location list with a target PPH, and a location ID in the activity file."),
     ]
     cards = []
@@ -158,13 +158,13 @@ def kpi_cards(result: Result) -> list[Card]:
         if value is not None:
             cards.append(Card(label, fmt(value), explanation, True))
         elif has_column:
-            cards.append(Card(label, "—", "Not defined for this selection (nothing to divide by).", False))
+            cards.append(Card(label, "n/a", "Not defined for this selection (nothing to divide by).", False))
         else:
-            cards.append(Card(label, "—", why_missing, False))
+            cards.append(Card(label, "n/a", why_missing, False))
     return cards
 
 
-# ---- tables for display -----------------------------------------------------------------------------
+# tables for display
 
 def issues_table(issues: pd.DataFrame, severities: list[str] | None = None) -> pd.DataFrame:
     df = issues if severities is None else issues[issues["severity"].isin(severities)]

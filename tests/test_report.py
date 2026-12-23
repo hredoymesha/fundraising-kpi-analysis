@@ -117,6 +117,7 @@ def test_every_column_is_wide_enough_to_read(small, sheet):
     for cell in ws[1]:
         width = ws.column_dimensions[cell.column_letter].width
         assert width >= 11, f"{sheet}!{cell.value} too narrow ({width})"
+        assert width > max(len(word) for word in cell.value.split()), f"{sheet}!{cell.value} would break inside a word"
     # long text columns get real room
     headers = {c.value: c.column_letter for c in ws[1]}
     for long_col in ("What is wrong", "Why"):
@@ -144,7 +145,7 @@ def test_conditional_formatting_is_applied(small):
 
 def test_methods_sheet_documents_definitions_and_settings(small):
     text = "\n".join(" ".join(str(c) for c in r if c) for r in small[0]["Methods"].iter_rows(values_only=True))
-    assert "conversations ÷ doors knocked" in text and "achieved PPH ÷ target PPH" in text
+    assert "conversations / doors knocked" in text and "achieved PPH / target PPH" in text
     assert "Minimum hours" in text and "Scale or repeat" in text and "never average row-level rates" in text
 
 
@@ -180,7 +181,7 @@ def test_full_sample_report(tmp_path):
     assert prio == list(result.by_location["planning_priority"])
 
 
-# ---- text from the user's file must never become a spreadsheet formula ---------------------------------
+# text from the user's file must never become a spreadsheet formula
 
 HOSTILE = '=HYPERLINK("http://example.invalid","open me")'
 

@@ -4,4 +4,6 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
-f2f_kpi_report.xlsx
+# reports and real exports stay out of the repo
+*.xlsx
+*.xlsm

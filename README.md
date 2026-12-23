@@ -1,8 +1,12 @@
 # Nonprofit Fundraising KPI Analysis
 
+[![Tests](https://github.com/hredoymesha/fundraising-kpi-analysis/actions/workflows/tests.yml/badge.svg)](https://github.com/hredoymesha/fundraising-kpi-analysis/actions/workflows/tests.yml)
+
 Face-to-face fundraising teams collect a lot of numbers: doors knocked, conversations, pledges, hours. This repo turns those exports into something a team leader can act on. It started as a small portfolio analysis and now includes a reusable toolkit, `f2f_kpi`, that works with any team's CSV or Excel export.
 
 All the data here is fictional. See the [privacy note](#data-privacy-note).
+
+![The web app with the sample data loaded](docs/web-app.png)
 
 ## What the toolkit does
 
@@ -29,7 +33,7 @@ file (.csv / .xlsx)
 
 ## Install
 
-You need Python 3.10 or newer. I developed and tested it on Python 3.12.
+You need Python 3.10 or newer. The tests run on 3.10, 3.12 and 3.13.
 
 ```bash
 git clone https://github.com/hredoymesha/fundraising-kpi-analysis.git
@@ -39,7 +43,7 @@ python -m venv .venv
 pip install -e .
 ```
 
-The web app needs two more packages, Streamlit and Plotly: `pip install -e ".[app]"`. To run the tests, use `pip install -e ".[dev]"`, which includes the app packages.
+The web app and the tests need a few more packages; their sections below say which.
 
 ## Quick start
 
@@ -174,7 +178,7 @@ Every problem comes with the **source row** (the line in your file, counting the
 | A location ID repeated in the location list (the first row is used) | error |
 | Hours or value per pledge far above the limits you set, date far from the rest, unknown fundraiser or location ID | warning |
 | Same region spelled two ways (it is tidied up to the common spelling) | warning |
-| Supplied `achieved_pph` that does not match pledges ÷ hours (the recalculated figure is used) | warning |
+| Supplied `achieved_pph` that does not match pledges / hours (the recalculated figure is used) | warning |
 
 ### Location classification
 
@@ -247,7 +251,7 @@ write_report(result, config, "report.xlsx")
 
 ## Sample data
 
-`data/sample/` holds synthetic data from `generate_sample_data.py`: 12 weeks, 5 regions, 30 locations and 40 fundraisers who appear only as IDs (`F001`–`F040`). The generator is seeded, so it produces the same files every time. `injected_errors.csv` records each planted mistake and where it is: 13 in `shifts.csv` (bad counts, hours and dates, a text value in a number column, an unknown fundraiser ID, an inconsistent region spelling, one duplicated row) and one wrong `achieved_pph` in `location_weekly.csv`. The tests check that every one is found.
+`data/sample/` holds synthetic data from `generate_sample_data.py`: 12 weeks, 5 regions, 30 locations and 40 fundraisers who appear only as IDs (`F001` to `F040`). The generator is seeded, so it produces the same files every time. `injected_errors.csv` records each planted mistake and where it is: 13 in `shifts.csv` (bad counts, hours and dates, a text value in a number column, an unknown fundraiser ID, an inconsistent region spelling, one duplicated row) and one wrong `achieved_pph` in `location_weekly.csv`. The tests check that every one is found.
 
 The two small files in `data/` are the ones the original script uses.
 
@@ -276,59 +280,9 @@ The tests cover the engine with hand-calculated expected values, the sample data
 | The report can't be written | The message says so. If `report.xlsx` is open in Excel, close it. |
 | The web app warns that other computers can reach it | Restart it with `--server.address localhost` as shown above. |
 
-## The first version: goals, tools and data
-
-These notes are from the first version of the project, a small analysis of two sample files. They are kept as they were written.
-
-### Project Goals
-
-- Compare pledge performance by region
-- Calculate conversation rate and pledge conversion rate
-- Compare pledges per hour across regions
-- Compare achieved PPH against target PPH by location
-- Classify locations for future planning decisions
-- Produce simple charts and written insights
-
-### Tools Used
-
-- Python
-- CSV
-- KPI calculations
-- Business reporting
-- SVG charts generated with Python
-
-### Dataset
-
-The sample datasets are stored in:
-
-- `data/fundraising_kpi_sample.csv`
-- `data/location_performance_sample.csv`
-
-Important columns include:
-
-- region
-- activity type
-- doors knocked
-- conversations
-- pledges
-- total monthly value
-- active hours
-- location type
-- target PPH
-- achieved PPH
-- average monthly donation
-
-### Example Insights
-
-- Identify the highest-performing region by total pledge volume.
-- Identify the most productive region by pledges per hour.
-- Compare location performance against target PPH.
-- Mark weak locations for review before repeating.
-- Use weekly reporting to support coaching and planning.
-
 ## The original analysis script
 
-The first version of this project is still here. It reads the two files in `data/` and produces summary tables, short insights and three charts:
+The project began as one script, and it is still here. It uses only the standard library, reads the two small files in `data/` and writes summary tables, a short insights file and three charts:
 
 ```bash
 python src/analyze_kpis.py
@@ -367,12 +321,13 @@ app/             the Streamlit web app (streamlit_app.py, plus app_logic.py and 
 .github/         the test workflow
 src/analyze_kpis.py   the original script
 tests/           pytest suite
+docs/            the screenshot above
 outputs/         output of the original script
 ```
 
 ## Project context
 
-Team leaders need to see activity volume and conversion quality together. A good location is not just the one with the most conversations. It is the one that turns conversations into pledges efficiently and meets its productivity target, which is what makes it worth booking again.
+Team leaders need to see activity volume and conversion quality together. A busy location can still be a poor one if few conversations end in a pledge. What makes a location worth booking again is whether it meets its hourly target.
 
 ## Data privacy note
 
@@ -388,23 +343,9 @@ The toolkit runs on your own computer and makes no network connections. In the w
 - Dates must be in one format per file.
 - The web app takes one activity file and one location list. The weekly and fundraiser lists the command line accepts aren't offered there.
 - In the web app, the downloaded report covers every usable row, not just the filtered view.
-- The web app's column dropdowns and charts were checked in a real browser with the sample data and with one uploaded file, but not with every kind of file, and I could not capture screenshots reliably, so there are none here.
-
-## Key Skills Demonstrated
-
-- Data cleaning and grouping
-- KPI calculation
-- Performance comparison
-- Location planning logic
-- Business-focused interpretation
-- Clear project documentation
-- Public-safe handling of professional-style analysis
-- Data validation and automated testing
-- Python packaging and command-line design
-- Excel reporting and a Streamlit web app
 
 ## Ideas for later
 
 - A Power BI dashboard built on the same sample data
-- A public-safe map using fictional coordinates
+- A map of the locations, using made-up coordinates
 - SQL queries for the same dataset

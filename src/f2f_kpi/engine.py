@@ -112,7 +112,7 @@ def run_from_path(config_path: Path | str) -> Result:
     return run(load_config(config_path))
 
 
-# ---- filtering (used by the web app; the report and the CLI always use everything) -----------------------
+# filtering (used by the web app; the report and the CLI always use everything)
 
 def filter_options(result: Result) -> dict:
     """What a region / date filter can offer: {'regions': [...], 'date_min': Timestamp|None, 'date_max': Timestamp|None}."""

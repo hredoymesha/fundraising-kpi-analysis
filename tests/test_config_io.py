@@ -112,7 +112,7 @@ def test_bad_yaml_is_a_config_error(tmp_path):
         load_config(tmp_path / "c.yaml")
 
 
-# ---- regressions found in the pre-Step-4 review --------------------------------------------------
+# Excel cells that hold real numbers and dates
 
 def _mixed_workbook(path):
     import datetime as dt
@@ -129,7 +129,7 @@ def test_excel_number_cells_are_not_misread_when_decimal_is_comma(tmp_path):
     res = run(config_from_dict({"inputs": {"activity": "x.xlsx"},
                                 "formats": {"decimal": ",", "date": "%d.%m.%Y"}}, tmp_path))
     assert res.issues.empty
-    assert sorted(res.activity["active_hours"]) == [4.5, 8.5]  # was 45.0 before the fix
+    assert sorted(res.activity["active_hours"]) == [4.5, 8.5]  # 4.5 must not be read as 45
     assert res.overall.loc[0, "pledges_per_hour"] == pytest.approx(22 / 13)
 
 
@@ -146,11 +146,11 @@ def test_row_counts_read_and_kept_are_tracked(tmp_path):
     assert res.rows_read == {"activity": 3} and res.rows_kept == {"activity": 2}
 
 
-# ---- found in the final review ---------------------------------------------------------------------
+# messages for dates, headers and location IDs that need fixing
 
 def test_dates_in_an_unsupported_style_are_reported_not_a_crash(tmp_path):
     (tmp_path / "a.csv").write_text("date,region,pledges,active_hours\n5/1/2024,A,1,1\n6/1/2024,A,2,1\n", encoding="utf-8")
-    res = run(config_from_dict({"inputs": {"activity": "a.csv"}}, tmp_path))  # used to die on a missing 'median date'
+    res = run(config_from_dict({"inputs": {"activity": "a.csv"}}, tmp_path))
     assert list(res.issues["rule"]) == ["unparseable_date", "unparseable_date"]
     assert "formats.date" in res.issues.iloc[0]["message"] and res.activity.empty
 

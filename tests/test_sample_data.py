@@ -33,7 +33,7 @@ def expected_row(entry):
     return lines[-1]  # for the duplicate, the issue belongs on the later copy
 
 
-# ---- the sample data matches its description -----------------------------------------------------
+# the sample data matches its description
 
 def test_sample_data_shape():
     shifts, fundraisers, locations = read("shifts.csv"), read("fundraisers.csv"), read("locations.csv")
@@ -43,7 +43,7 @@ def test_sample_data_shape():
     assert len(fundraisers) == 40 and all(f["fundraiser_id"].startswith("F") for f in fundraisers)
 
 
-# ---- every documented error is found, and nothing else is -----------------------------------------
+# every documented error is found, and nothing else is
 
 def test_every_documented_error_is_reported_with_the_right_rule_and_row(result, manifest):
     found = {(i.dataset, i.row, i.rule) for i in result.issues.itertuples()}
@@ -76,7 +76,7 @@ def test_issues_carry_context_a_person_can_act_on(result):
     assert row["dataset"] == "activity" and row["severity"] == "error"
 
 
-# ---- error rows are excluded; warning rows are kept and corrected -----------------------------------
+# error rows are excluded; warning rows are kept and corrected
 
 def test_error_rows_are_dropped_and_warning_rows_kept(result, manifest):
     shifts = read("shifts.csv")
@@ -107,7 +107,7 @@ def test_achieved_pph_mismatch_is_recomputed_from_counts(result):
     assert row["achieved_pph"] == pytest.approx(54 / 39)  # 1.3846, not the planted 2.88
 
 
-# ---- KPIs on the cleaned sample match an independent calculation ------------------------------------
+# KPIs on the cleaned sample match an independent calculation
 
 def test_region_kpis_match_independent_csv_calculation(result, manifest):
     bad_keys = {m["key"] for m in manifest if m["file"] == "shifts.csv" and m["rule"] not in WARN_ONLY}

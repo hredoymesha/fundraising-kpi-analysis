@@ -9,7 +9,7 @@ import math
 
 import pandas as pd
 
-# --- the five KPIs (work on plain numbers or pandas Series) -----------------------------------------
+# the five KPIs (work on plain numbers or pandas Series)
 
 
 def _div(numerator, denominator):
@@ -45,7 +45,7 @@ def avg_monthly_donation(total_monthly_value, pledges):
     return _div(total_monthly_value, pledges)
 
 
-# --- grouped calculation -----------------------------------------------------------------------------
+# grouped calculation
 
 
 def _group(df: pd.DataFrame, by: list[str] | None):

@@ -26,7 +26,7 @@ def mapping(columns, dataset="activity"):
     return {s.column: s.field for s in suggest_mapping(columns, dataset)[0]}
 
 
-# ---- column matching --------------------------------------------------------------------------------
+# column matching
 
 def test_headers_in_another_style_are_matched():
     got = mapping(["Datum", "Gebiet", "Sign-ups", "Hours worked", "Doors", "Convos", "Monthly EUR", "Notes"])
@@ -70,7 +70,7 @@ def test_columns_yaml_lists_only_headers_that_differ_and_quotes_safely():
     assert columns_yaml(suggest_mapping(["region", "pledges", "active_hours"])[0]) == "columns: {}"
 
 
-# ---- profile ----------------------------------------------------------------------------------------
+# profile
 
 @pytest.fixture
 def team_csv(tmp_path):
@@ -111,7 +111,7 @@ def test_profile_missing_file_exits_2(tmp_path, capsys):
     assert "nope.csv" in capsys.readouterr().err
 
 
-# ---- init-config ------------------------------------------------------------------------------------
+# init-config
 
 def test_init_config_without_a_file_writes_the_template(tmp_path, capsys):
     out = tmp_path / "cfg" / "mine.yaml"
@@ -148,7 +148,7 @@ def test_init_config_tells_you_what_it_could_not_match(tmp_path, capsys):
     assert "Could not match: active_hours" in capsys.readouterr().out
 
 
-# ---- report -----------------------------------------------------------------------------------------
+# report
 
 def test_report_with_the_documented_command(tmp_path, capsys):
     out = tmp_path / "r.xlsx"
@@ -208,7 +208,7 @@ def test_run_and_validate_still_need_a_config(capsys):
         assert exc.value.code == 2
 
 
-# ---- the shipped config files -----------------------------------------------------------------------
+# the shipped config files
 
 def test_default_mapping_is_the_packaged_template():
     assert DEFAULT_MAPPING.read_text(encoding="utf-8") == TEMPLATE.read_text(encoding="utf-8")

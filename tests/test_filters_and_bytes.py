@@ -36,7 +36,7 @@ def setup():
     return config, analyse(config, raw)
 
 
-# ---- filtering --------------------------------------------------------------------------------------
+# filtering
 
 def test_full_data_numbers_by_hand(setup):
     _, r = setup
@@ -111,7 +111,7 @@ def test_filter_options_without_dates_or_regions():
     assert filter_activity(r.activity, None, "2024-01-01", None).equals(r.activity)  # no date column: nothing to filter
 
 
-# ---- reading from memory ----------------------------------------------------------------------------
+# reading from memory
 
 def test_read_bytes_matches_read_table(tmp_path):
     (tmp_path / "a.csv").write_text(ACTIVITY, encoding="utf-8")
@@ -197,7 +197,7 @@ def test_analyse_needs_activity_data():
         analyse(config_from_dict({}, require_activity=False), {})
 
 
-# ---- report from memory -----------------------------------------------------------------------------
+# report from memory
 
 def test_report_bytes_is_the_same_workbook_write_report_makes(setup, tmp_path):
     config, r = setup

@@ -36,7 +36,7 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 def write_csv(path: Path, rows: list[dict[str, object]], fieldnames: list[str]) -> None:
     OUTPUT_DIR.mkdir(exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer = csv.DictWriter(file, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -175,7 +175,7 @@ def write_bar_chart(
         )
 
     svg_rows.append("</svg>")
-    output_path.write_text("\n".join(svg_rows), encoding="utf-8")
+    output_path.write_text("\n".join(svg_rows) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_insights(
@@ -189,36 +189,18 @@ def write_insights(
         item for item in location_summary if item["planning_priority"] == "Review before repeating"
     ]
 
-    review_names = ", ".join(str(item["location_label"]) for item in review_locations[:3])
-    if not review_names:
-        review_names = "None in this sample"
+    review_names = ", ".join(str(item["location_label"]) for item in review_locations) or "none"
 
-    content = f"""# Fundraising KPI Analysis - Insights
+    content = f"""# Fundraising KPI insights
 
-## Executive Summary
+Written by `src/analyze_kpis.py` from the two fictional sample files in `data/`.
 
-This project analyzes fictional nonprofit face-to-face fundraising data. It combines team activity KPIs and location performance KPIs to support route planning, coaching, and performance reporting.
-
-## Key Findings
-
-- Best region by total pledges: {top_region_pledges["region"]} with {top_region_pledges["pledges"]} pledges.
-- Best region by productivity: {top_region_pph["region"]} with {top_region_pph["pledges_per_hour"]} pledges per hour.
-- Best location by target attainment: {top_location["location_label"]} at {top_location["target_attainment"]:.1%} of target PPH.
-- Locations to review before repeating: {review_names}.
-
-## Business Recommendations
-
-- Prioritize regions with both high pledge volume and high pledges per hour.
-- Repeat or scale locations that meet or exceed target PPH.
-- Review locations below 75% target attainment before booking them again.
-- Compare activity volume with conversion quality, because high traffic does not always mean strong fundraising performance.
-- Use this analysis weekly so team leaders can coach with evidence instead of relying only on memory.
-
-## Data Privacy Note
-
-This project uses fictional sample data. It does not include private organizational data, real employee-level results, real route strategy, or exact confidential location performance.
+- Most pledges: {top_region_pledges["region"]}, {top_region_pledges["pledges"]} pledges.
+- Most pledges per hour: {top_region_pph["region"]}, {top_region_pph["pledges_per_hour"]}.
+- Best location against target: {top_location["location_label"]}, {top_location["target_attainment"]:.1%} of target PPH.
+- Below 75% of target, review before booking again: {review_names}.
 """
-    INSIGHTS_PATH.write_text(content, encoding="utf-8")
+    INSIGHTS_PATH.write_text(content, encoding="utf-8", newline="\n")
 
 
 def print_summary(

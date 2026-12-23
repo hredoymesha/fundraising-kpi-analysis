@@ -21,7 +21,7 @@ XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 REPORT_NAME = "f2f_kpi_report.xlsx"
 
 
-# ---- inputs -----------------------------------------------------------------------------------------
+# inputs
 
 def sample_inputs() -> dict[str, tuple[str, bytes]] | None:
     files = {"activity": SAMPLE_DIR / "shifts.csv", "locations": SAMPLE_DIR / "locations.csv"}
@@ -100,7 +100,7 @@ def format_options(config, tag: str) -> tuple[str, str]:
     return ("." if choice.startswith("Point") else ","), date_format
 
 
-# ---- mapping ----------------------------------------------------------------------------------------
+# mapping
 
 def mapping_widgets(dataset: str, columns: list[str], config, tag: str) -> dict[str, str | None]:
     """One dropdown per field. Returns {field: header or None}."""
@@ -117,7 +117,7 @@ def mapping_widgets(dataset: str, columns: list[str], config, tag: str) -> dict[
     return mapping
 
 
-# ---- results ----------------------------------------------------------------------------------------
+# results
 
 def show_cards(view) -> None:
     cards = logic.kpi_cards(view)
@@ -125,7 +125,7 @@ def show_cards(view) -> None:
         col.metric(card.label, card.value, help=card.note)
     missing = [f"**{c.label}**: {c.note}" for c in cards if not c.available]
     if missing:
-        st.caption("Not shown: " + " · ".join(missing))
+        st.caption("Not shown: " + " | ".join(missing))
 
 
 def show_figure(fig, fallback: str) -> None:
@@ -193,7 +193,7 @@ def show_issues(result) -> None:
     st.caption("Fix these in the original file and upload it again. The values shown are copied from your file.")
 
 
-# ---- page -------------------------------------------------------------------------------------------
+# page
 
 def welcome() -> None:
     st.title("F2F fundraising KPIs")
@@ -235,7 +235,7 @@ def run_app() -> None:
         try:
             opts = reading_options(dataset, filename, data)
             digests.append(hashlib.sha1(data).hexdigest()[:8] + str(sorted(opts.items(), key=str)))
-            with st.spinner(f"Reading {logic.markdown_safe(filename)}…"):
+            with st.spinner(f"Reading {logic.markdown_safe(filename)}..."):
                 raw[dataset] = read_bytes(data, filename, decimal=decimal, **opts)
         except FileReadError as exc:
             st.error(f"**{logic.DATASET_NAMES[dataset]}:** {logic.markdown_safe(exc)}")
@@ -279,7 +279,7 @@ def run_app() -> None:
     cached = st.session_state.get("analysis")
     key = (tag, repr(sorted((d, sorted(m.items(), key=str)) for d, m in mappings.items())), decimal, date_format)
     if cached is None or cached["key"] != key:
-        with st.spinner("Checking your data and working out the figures…"):
+        with st.spinner("Checking your data and working out the figures..."):
             result = analyse(config, {d: raw[d] for d in mappings})
             report = report_bytes(result, config) if not result.activity.empty else None
         cached = {"key": key, "result": result, "report": report}

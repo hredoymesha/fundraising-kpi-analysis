@@ -110,7 +110,7 @@ def test_python_dash_m_entry_point(tmp_path):
     assert version.stdout.strip() == "f2f-kpi 0.1.0"
 
 
-# ---- found in the final review -------------------------------------------------------------------------
+# reports with few or no usable rows
 
 def test_report_with_no_usable_rows_says_why_and_does_not_claim_success(tmp_path, capsys):
     src = tmp_path / "other_headers.csv"
@@ -132,3 +132,14 @@ def test_a_missing_config_file_is_named_in_plain_words(tmp_path, capsys):
     assert main(["validate", "-c", str(tmp_path / "nope.yaml")]) == 2
     err = capsys.readouterr().err
     assert err.startswith("error: config file not found:") and "Errno" not in err
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows reports a closed pipe differently")
+def test_output_cut_short_by_head_is_not_reported_as_an_error():
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "PYTHONUNBUFFERED": "1"}
+    proc = subprocess.Popen([sys.executable, "-m", "f2f_kpi", "validate", "-c", SAMPLE],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+    proc.stdout.close()
+    err = proc.stderr.read()
+    proc.stderr.close()
+    assert proc.wait() == 1 and err == ""

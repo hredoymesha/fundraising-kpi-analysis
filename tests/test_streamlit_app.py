@@ -74,7 +74,7 @@ def select(at: AppTest, label: str):
     return next(s for s in at.selectbox if s.label == label)
 
 
-# ---- first visit ------------------------------------------------------------------------------------
+# first visit
 
 def test_first_visit_explains_what_to_do_and_offers_the_sample():
     at = start()
@@ -85,7 +85,7 @@ def test_first_visit_explains_what_to_do_and_offers_the_sample():
     assert not at.metric and not at.get("download_button")
 
 
-# ---- the sample data end to end ---------------------------------------------------------------------
+# the sample data end to end
 
 def test_sample_data_shows_cards_tabs_and_download():
     at = sample()
@@ -137,7 +137,7 @@ def test_stopping_the_sample_returns_to_the_start():
     assert not at.metric and [b.label for b in at.sidebar.button] == ["Try it with sample data"]
 
 
-# ---- uploading and column mapping -------------------------------------------------------------------
+# uploading and column mapping
 
 def test_upload_with_unfamiliar_headers_is_matched_and_calculated():
     at = with_file(TEAM, "team.csv")
@@ -151,7 +151,7 @@ def test_upload_with_unfamiliar_headers_is_matched_and_calculated():
     assert m["Pledge rate"] == "16.0%"  # 12 / 75
     assert m["Pledges per hour"] == "1.20"  # 12 / 10
     assert m["Average monthly gift"] == "€15.00"  # 180 / 12
-    assert m["Target attainment"] == "—"  # no location list yet
+    assert m["Target attainment"] == "n/a"  # no location list yet
 
 
 def test_missing_required_column_asks_for_it_then_works_once_chosen():
@@ -185,7 +185,7 @@ def test_an_optional_field_can_be_switched_off():
     assert any("Trends need a date column" in i.value for i in at.info)
 
 
-# ---- bad files --------------------------------------------------------------------------------------
+# bad files
 
 @pytest.mark.parametrize("name,data,fragment", [
     ("broken.csv", bytes([0xff, 0xfe, 0x00, 0x81]) * 60, "not readable as utf-8"),
@@ -222,7 +222,7 @@ def test_a_broken_location_list_is_skipped_but_the_activity_results_stay():
     assert any("Location list" in e.value for e in at.error)
     assert any("without the location list" in w.value for w in at.warning)
     assert metrics(at)["Pledges per hour"] == "1.29"  # 22 / 17
-    assert metrics(at)["Target attainment"] == "—"
+    assert metrics(at)["Target attainment"] == "n/a"
 
 
 def test_location_list_with_a_missing_required_column_is_left_out_with_a_hint():
@@ -233,7 +233,7 @@ def test_location_list_with_a_missing_required_column_is_left_out_with_a_hint():
     assert metrics(at)["Pledges per hour"] == "1.29"
 
 
-# ---- number / date format, settings file, Excel -----------------------------------------------------
+# number / date format, settings file, Excel
 
 def test_comma_decimals_need_the_decimal_mark_setting():
     data = b"region;pledges;active_hours\nA;9;4,5\n"
@@ -293,7 +293,7 @@ def test_excel_upload_with_sheet_and_header_row_choices():
     assert metrics(at)["Pledges per hour"] == "2.00"  # 12 pledges / 6 hours
 
 
-# ---- filters ----------------------------------------------------------------------------------------
+# filters
 
 def test_region_filter_recalculates_the_cards():
     at = with_file(TWO_REGIONS)
@@ -333,7 +333,7 @@ def test_a_half_chosen_date_range_does_not_break_the_page():
     assert any("Pick an end date" in c.value for c in at.sidebar.caption)
 
 
-# ---- the Excel download -----------------------------------------------------------------------------
+# the Excel download
 
 def test_download_serves_a_real_workbook_that_matches_the_data():
     at = with_file(TWO_REGIONS, locations=LOCATIONS)
@@ -365,7 +365,7 @@ def test_the_download_includes_the_data_issues_found():
     assert wb["Data Issues"].max_row == 1 + 12
 
 
-# ---- privacy ----------------------------------------------------------------------------------------
+# privacy
 
 def test_the_app_makes_no_network_connections(monkeypatch):
     outside = []
@@ -449,7 +449,7 @@ def test_a_crash_never_echoes_the_user_s_data(monkeypatch):
     assert "SecretTownName" not in shown and "12345" not in shown
 
 
-# ---- reachability --------------------------------------------------------------------------------------
+# reachability
 
 def _pretend_server_address(monkeypatch, value):
     import streamlit as st
@@ -479,7 +479,7 @@ def test_this_repository_s_own_settings_limit_the_server_to_localhost():
     assert st.get_option("browser.gatherUsageStats") is False
 
 
-# ---- text from the user's files must show as text -----------------------------------------------------
+# text from the user's files must show as text
 
 IMAGE_HEADER = "![x](https://evil.example/p.png)"
 
