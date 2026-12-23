@@ -1,5 +1,5 @@
 """f2f_kpi: a reusable engine for face-to-face fundraising KPIs. Pure Python / pandas; no UI dependencies."""
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .config import Config, ConfigError, config_from_dict, load_config
 from .engine import Result, analyse, filter_options, run, run_from_path, with_filters

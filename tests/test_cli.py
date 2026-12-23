@@ -107,7 +107,7 @@ def test_python_dash_m_entry_point(tmp_path):
     assert done.returncode == 0, done.stderr
     assert out.exists() and "Report written to" in done.stdout
     version = subprocess.run([sys.executable, "-m", "f2f_kpi", "--version"], capture_output=True, text=True, env=env)
-    assert version.stdout.strip() == "f2f-kpi 0.1.0"
+    assert version.stdout.strip() == "f2f-kpi 0.1.1"
 
 
 # reports with few or no usable rows
